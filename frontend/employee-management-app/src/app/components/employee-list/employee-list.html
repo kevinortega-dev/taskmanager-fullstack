@@ -1,0 +1,94 @@
+<div class="employee-container">
+  <div class="header">
+    <h1>👥 Gestión de Empleados</h1>
+    <button class="btn-primary" (click)="openForm()">+ Nuevo Empleado</button>
+  </div>
+
+  <div class="filters">
+    <input 
+      type="text" 
+      [(ngModel)]="searchTerm" 
+      (ngModelChange)="filterEmployees()"
+      placeholder="🔍 Buscar por nombre, email o cargo..."
+      class="search-input"
+    />
+    
+    <select 
+      [(ngModel)]="selectedDepartment" 
+      (ngModelChange)="filterEmployees()"
+      class="filter-select"
+    >
+      <option value="">Todos los departamentos</option>
+      <option *ngFor="let dept of departments" [value]="dept.id">
+        {{ dept.name }}
+      </option>
+    </select>
+  </div>
+
+  <div *ngIf="loading" class="loading">Cargando empleados...</div>
+
+  <div *ngIf="!loading" class="employees-grid">
+    <div *ngFor="let employee of filteredEmployees" class="employee-card">
+      <img [src]="employee.avatar_url" [alt]="employee.name" class="avatar" />
+      <div class="employee-info">
+        <h3>{{ employee.name }}</h3>
+        <p class="position">{{ employee.position }}</p>
+        <p class="email">📧 {{ employee.email }}</p>
+        <p class="department">🏢 {{ employee.department_name }}</p>
+        <p class="salary" *ngIf="employee.salary">💰 ${{ employee.salary | number:'1.0-0' }}</p>
+      </div>
+      <div class="employee-actions">
+        <button class="btn-edit" (click)="editEmployee(employee)">✏️ Editar</button>
+        <button class="btn-delete" (click)="deleteEmployee(employee.id)">🗑️ Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && filteredEmployees.length === 0" class="no-results">
+    No se encontraron empleados
+  </div>
+</div>
+
+<!-- Modal de formulario -->
+<div *ngIf="showForm" class="modal-overlay" (click)="closeForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h2>{{ editingEmployee ? 'Editar Empleado' : 'Nuevo Empleado' }}</h2>
+    
+    <form (ngSubmit)="saveEmployee()">
+      <div class="form-group">
+        <label>Nombre *</label>
+        <input type="text" [(ngModel)]="newEmployee.name" name="name" required />
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" [(ngModel)]="newEmployee.email" name="email" required />
+      </div>
+
+      <div class="form-group">
+        <label>Cargo *</label>
+        <input type="text" [(ngModel)]="newEmployee.position" name="position" required />
+      </div>
+
+      <div class="form-group">
+        <label>Departamento *</label>
+        <select [(ngModel)]="newEmployee.department_id" name="department" required>
+          <option [value]="0">Seleccione un departamento</option>
+          <option *ngFor="let dept of departments" [value]="dept.id">
+            {{ dept.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Salario</label>
+        <input type="number" [(ngModel)]="newEmployee.salary" name="salary" />
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="closeForm()">Cancelar</button>
+        <button type="submit" class="btn-save">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

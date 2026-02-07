@@ -1,0 +1,43 @@
+<div class="dashboard-container">
+  <h1>📊 Dashboard</h1>
+
+  <div *ngIf="loading" class="loading">
+    Cargando estadísticas...
+  </div>
+
+  <div *ngIf="!loading && stats" class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>Total Empleados</h3>
+        <p class="stat-number">{{ stats.totalEmpleados }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">🏢</div>
+      <div class="stat-content">
+        <h3>Departamentos</h3>
+        <p class="stat-number">{{ stats.totalDepartamentos }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-content">
+        <h3>Salario Promedio</h3>
+        <p class="stat-number">${{ stats.salarioPromedio | number:'1.0-0' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && stats" class="department-stats">
+    <h2>Empleados por Departamento</h2>
+    <div class="department-list">
+      <div *ngFor="let dept of stats.empleadosPorDepartamento" class="department-item">
+        <span class="dept-name">{{ dept.departamento }}</span>
+        <span class="dept-count">{{ dept.cantidad }} empleados</span>
+      </div>
+    </div>
+  </div>
+</div>
